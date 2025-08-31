@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jardín Nocturno de Tulipanes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            font-family: 'Times New Roman', serif;
+            overflow: hidden;
+            min-height: 100vh;
+            position: relative;
+            cursor: default;
+        }
+
+        .container {
+            position: relative;
+            z-index: 20;
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 8vh;
+        }
+
+        .title {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 15px rgba(255, 77, 148, 0.3);
+            letter-spacing: 3px;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.7;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        .message {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+            opacity: 0.8;
+        }
+
+        /* Flores más elegantes */
+        .flower {
+            position: absolute;
+            opacity: 0.85;
+            animation: fall linear infinite;
+            z-index: 5;
+            cursor: pointer;
+            transition: all 0.6s ease;
+            filter: drop-shadow(0 0 5px currentColor);
+        }
+
+        /* Tulipán oscuro */
+        .tulip-dark {
+            width: 35px;
+            height: 55px;
+            background: linear-gradient(45deg, #8b0000, #dc143c, #ff4500);
+            border-radius: 40% 40% 35% 35%;
+        }
+
+        .tulip-dark::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 30px;
+            background: linear-gradient(to bottom, #2d4a2d, #1e301e);
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 0 0 3px 3px;
+        }
+
+        /* Tulipán púrpura oscuro */
+        .tulip-deep {
+            width: 32px;
+            height: 52px;
+            background: linear-gradient(45deg, #4b0082, #8a2be2, #9370db);
+            border-radius: 38% 38% 33% 33%;
+        }
+
+        .tulip-deep::before {
+            content: '';
+            position: absolute;
+            width: 13px;
+            height: 28px;
+            background: linear-gradient(to bottom, #2d4a2d, #1e301e);
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 0 0 3px 3px;
+        }
+
+        /* Flor negra con brillo */
+        .flower-black {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #2c2c2c, #4a4a4a, #666666);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .flower-black::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 35px;
+            background: linear-gradient(to bottom, #1e301e, #0f180f);
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 0 0 2px 2px;
+        }
+
+        .flower-black::after {
+            content: '✧';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ffffff;
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        .flower.open {
+            transform: scale(1.6);
+            opacity: 1;
+            z-index: 15;
+            animation: intenseGlow 1s infinite alternate;
+        }
+
+        /* Contenedor de poema elegante */
+        .poem-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 25;
+            pointer-events: none;
+        }
+
+        .poem-bubble {
+            background: rgba(10, 10, 10, 0.95);
+            color: #d4af37;
+            padding: 2rem;
+            border-radius: 2px;
+            max-width: 300px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            text-align: center;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.8);
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.5s ease;
+        }
+
+        .poem-bubble.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .poem-title {
+            font-weight: normal;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 0.5rem;
+        }
+
+        .poem-content {
+            font-style: italic;
+        }
+
+        /* Snoopys más serios */
+        .snoopy-container {
+            position: absolute;
+            z-index: 10;
+            animation: float 10s infinite ease-in-out;
+            filter: grayscale(30%) brightness(80%);
+        }
+
+        .snoopy-img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid rgba(212, 175, 55, 0.5);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+            transition: all 0.4s ease;
+        }
+
+        .snoopy-img:hover {
+            transform: scale(1.05);
+            filter: grayscale(0%) brightness(100%);
+        }
+
+        /* Efectos sutiles */
+        .sparkle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #d4af37;
+            border-radius: 50%;
+            animation: sparkle 3s infinite;
+            opacity: 0.6;
+        }
+
+        /* Instrucciones discretas */
+        .instructions {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 10, 0.7);
+            padding: 10px 20px;
+            border-radius: 1px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            opacity: 0.7;
+            letter-spacing: 0.5px;
+        }
+
+        /* Animaciones sutiles */
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(180deg);
+            }
+        }
+
+        @keyframes intenseGlow {
+            from {
+                filter: drop-shadow(0 0 5px currentColor);
+            }
+            to {
+                filter: drop-shadow(0 0 15px currentColor) drop-shadow(0 0 5px currentColor);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.2rem;
+            }
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            .message {
+                font-size: 1rem;
+                padding: 0 1rem;
+            }
+            .snoopy-img {
+                width: 55px;
+                height: 55px;
+            }
+            .poem-bubble {
+                max-width: 250px;
+                padding: 1.5rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">JARDÍN NOCTURNO</h1>
+        <p class="subtitle">Tulipanes que guardan suspiros</p>
+        <p class="message">
+            En la penumbra, las flores caen lentamente. 
+            Cada una contiene versos escritos en la quietud de la noche.
+        </p>
+        <p class="message">
+            Los Snoopys observan en silencio, guardianes de este jardín melancólico.
+        </p>
+    </div>
+
+    <div class="poem-container">
+        <div class="poem-bubble">
+            <div class="poem-title">VERSO NOCTURNO</div>
+            <div class="poem-content">Toca una flor para descubrir un poema...</div>
+        </div>
+    </div>
+
+    <div class="instructions">
+        Toca las flores que descienden
+    </div>
+
+    <script>
+        // Poemas cortos y melancólicos
+        const poemas = [
+            {
+                title: "CAE LA NOCHE",
+                content: "El tulipán se cierra\ncuando el sol se va.\nYo me cierro también\ncuando tú no estás."
+            },
+            {
+                title: "SUSPIROS",
+                content: "Cada pétalo que cae\nes un suspiro tuyo\nque guardo en mi pecho."
+            },
+            {
+                title: "AUSENCIA",
+                content: "Brillan las flores en la oscuridad.\nBrilla tu recuerdo en mi soledad."
+            },
+            {
+                title: "MEMORIA",
+                content: "El jardín guarda secretos\nque solo la luna conoce.\nYo guardo los tuyos\nque solo mi alma reconoce."
+            },
+            {
+                title: "SILENCIO",
+                content: "En el silencio de la noche\nlas flores hablan tu nombre.\nYo solo escucho el eco\nde lo que un día fue."
+            },
+            {
+                title: "OCASO",
+                content: "El último rayo de sol\nbesa los tulipanes.\nEl último recuerdo tuyo\nbesa mi corazón."
+            },
+            {
+                title: "ESPERA",
+                content: "Las flores caen una a una.\nEl tiempo pasa lento.\nYo sigo aquí esperando\nlo que nunca volverá."
+            },
+            {
+                title: "ADIOS",
+                content: "No digas nada.\nEl tulipán negro\nlo dice todo\ncon su silencio."
+            }
+        ];
+
+        // Tipos de flores oscuras
+        const flowerTypes = ['tulip-dark', 'tulip-deep', 'flower-black'];
+        const flowerColors = {
+            'tulip-dark': '#dc143c',
+            'tulip-deep': '#8a2be2',
+            'flower-black': '#d4af37'
+        };
+
+        // Crear flores
+        function createFlowers() {
+            for (let i = 0; i < 20; i++) {
+                createSingleFlower();
+            }
+        }
+
+        function createSingleFlower() {
+            const flower = document.createElement('div');
+            const randomType = flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
+            
+            flower.className = `flower ${randomType}`;
+            flower.style.setProperty('color', flowerColors[randomType]);
+            
+            const left = Math.random() * 95;
+            const animationDuration = 12 + Math.random() * 18;
+            const animationDelay = Math.random() * 5;
+            
+            flower.style.left = left + 'vw';
+            flower.style.top = '-100px';
+            flower.style.animationDuration = animationDuration + 's';
+            flower.style.animationDelay = animationDelay + 's';
+            
+            document.body.appendChild(flower);
+
+            setTimeout(() => {
+                if (flower.parentNode) {
+                    flower.remove();
+                    createSingleFlower();
+                }
+            }, (animationDuration + animationDelay) * 1000);
+        }
+
+        // Crear Snoopys
+        function createSnoopys() {
+            const snoopyPositions = [
+                { left: 12, top: 18 },
+                { left: 82, top: 22 },
+                { left: 18, top: 78 },
+                { left: 78, top: 72 }
+            ];
+
+            snoopyPositions.forEach((pos, index) => {
+                const container = document.createElement('div');
+                container.className = 'snoopy-container';
+                
+                container.style.left = pos.left + 'vw';
+                container.style.top = pos.top + 'vh';
+                container.style.animationDelay = (index * 3) + 's';
+                
+                const snoopy = document.createElement('img');
+                snoopy.className = 'snoopy-img';
+                snoopy.src = 'https://placehold.co/200x200/1a1a1a/D4AF37?text=🐶+Snoopy+Triste&font=times';
+                snoopy.alt = 'Snoopy melancólico con expresión seria y orejas caídas, en tonos oscuros y elegantes';
+                snoopy.onerror = function() {
+                    this.style.display = 'none';
+                };
+                
+                container.appendChild(snoopy);
+                document.body.appendChild(container);
+            });
+        }
+
+        // Crear efectos sutiles
+        function createEffects() {
+            for (let i = 0; i < 15; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const duration = 2 + Math.random() * 4;
+                const delay = Math.random() * 6;
+                
+                sparkle.style.left = left + 'vw';
+                sparkle.style.top = top + 'vh';
+                sparkle.style.animationDuration = duration + 's';
+                sparkle.style.animationDelay = delay + 's';
+                
+                document.body.appendChild(sparkle);
+
+                setTimeout(() => {
+                    if (sparkle.parentNode) {
+                        sparkle.remove();
+                    }
+                }, (duration + delay) * 1000);
+            }
+        }
+
+        // Mostrar poema
+        function showPoem(poemData) {
+            const poemBubble = document.querySelector('.poem-bubble');
+            const poemContent = poemBubble.querySelector('.poem-content');
+            
+            poemBubble.querySelector('.poem-title').textContent = poemData.title;
+            poemContent.innerHTML = poemData.content.replace(/\n/g, '<br>');
+            
+            poemBubble.classList.add('show');
+            
+            setTimeout(() => {
+                poemBubble.classList.remove('show');
+            }, 7000);
+        }
+
+        // Inicializar
+        window.addEventListener('load', function() {
+            createFlowers();
+            createSnoopys();
+            createEffects();
+            
+            document.addEventListener('click', function(e) {
+                const flowers = document.querySelectorAll('.flower');
+                flowers.forEach(flower => {
+                    const rect = flower.getBoundingClientRect();
+                    const distance = Math.sqrt(
+                        Math.pow(e.clientX - (rect.left + rect.width/2), 2) +
+                        Math.pow(e.clientY - (rect.top + rect.height/2), 2)
+                    );
+                    
+                    if (distance < 40) {
+                        flower.classList.add('open');
+                        
+                        const randomPoem = poemas[Math.floor(Math.random() * poemas.length)];
+                        showPoem(randomPoem);
+                        
+                        setTimeout(() => {
+                            flower.classList.remove('open');
+                        }, 5000);
+                    }
+                });
+            });
+
+            // Recrear efectos periódicamente
+            setInterval(createEffects, 8000);
+        });
+
+        // Movimiento parallax muy sutil
+        document.addEventListener('mousemove', function(e) {
+            const x = (e.clientX / window.innerWidth - 0.5) * 3;
+            const y = (e.clientY / window.innerHeight - 0.5) * 3;
+            
+            document.querySelector('.container').style.transform = `translate(${x}px, ${y}px)`;
+        });
+    </script>
+</body>
+</html>
